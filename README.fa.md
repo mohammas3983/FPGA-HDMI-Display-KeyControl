@@ -1,207 +1,153 @@
 <div dir="rtl">
 
 <div align="center">
-  <img src="docs/banner.svg" alt="بنر پروژه نمایش HDMI 640x480 روی Zynq-7020" width="100%" />
-
+  <img src="docs/banner.svg" alt="نمایش تصویر HDMI 640×480 با کنترل تعاملی کلیدها روی Zynq-7020" width="100%" />
   <br/><br/>
-
-  [![Vivado](https://img.shields.io/badge/Xilinx%20Vivado-2020.1%20Win64-E01E5A?style=for-the-badge&logo=xilinx&logoColor=white)](#شروع-سریع-و-شبیه‌سازی)
-  [![Device](https://img.shields.io/badge/Target-xc7z020clg400--2-2EA44F?style=for-the-badge)](#پین‌آوت-و-قیود-سخت‌افزاری-alinx-ax7z020)
-  [![WNS](https://img.shields.io/badge/WNS-%2B35.907%20ns-00C853?style=for-the-badge)](#نتایج-واقعی-تایمینگ-کلاک-و-drc)
-  [![DRC](https://img.shields.io/badge/DRC%20Errors-0-38BDF8?style=for-the-badge)](#نتایج-واقعی-تایمینگ-کلاک-و-drc)
-  [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
-
-  <p><strong>فارسی</strong> | <a href="README.md">English Documentation</a></p>
-  <p>📚 <strong>مستندات تکمیلی عمیق:</strong> <a href="docs/RTL_DEEP_DIVE.md">بررسی خط‌به‌خط RTL</a> • <a href="docs/VERIFICATION_AND_REPORTS.md">ماتریس ۱۴ تست خودکار و گزارش کامل پین‌های Bank 34</a></p>
+  [![Files](https://img.shields.io/badge/Files-33-34d399?style=for-the-badge)](#فهرست-کامل-فایل‌ها)
+  [![HDL](https://img.shields.io/badge/HDL-7-a78bfa?style=for-the-badge)](#مرجع-ماژول‌های-rtl)
+  [![License](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
+  <p><strong>فارسی</strong> | <a href="README.md">English Documentation (مستندات کامل)</a></p>
+  <p>📚 **مستندات تکمیلی:** [بررسی خط‌به‌خط RTL](docs/RTL_DEEP_DIVE.md) • [ماتریس ۱۴ تست و پین‌های Bank 34](docs/VERIFICATION_AND_REPORTS.md)</p>
 </div>
 
 ---
 
-## فهرست مطالب
+## معرفی جامع پروژه
 
-1. [معرفی پروژه](#معرفی-پروژه)
-2. [معماری سخت‌افزاری سیستم](#معماری-سخت‌افزاری-سیستم)
-3. [لبهٔ‌یابی بلادرنگ سخت‌افزاری و نقشه حافظه BRAM](#لبهٔ‌یابی-بلادرنگ-سخت‌افزاری-و-نقشه-حافظه-bram)
-4. [سیستم کنترل تعاملی ۴ کلید](#سیستم-کنترل-تعاملی-۴-کلید)
-5. [مرجع کامل ماژول‌های RTL](#مرجع-کامل-ماژول‌های-rtl)
-6. [مشخصات زمان‌بندی تصویر 640×480 @ 60 Hz](#مشخصات-زمان‌بندی-تصویر-640480--60-hz)
-7. [پین‌آوت و قیود سخت‌افزاری (ALINX AX7Z020)](#پین‌آوت-و-قیود-سخت‌افزاری-alinx-ax7z020)
-8. [نتایج واقعی تایمینگ، کلاک و DRC](#نتایج-واقعی-تایمینگ-کلاک-و-drc)
-9. [خروجی‌های واقعی سخت‌افزار و تصاویر مرجع](#خروجی‌های-واقعی-سخت‌افزار-و-تصاویر-مرجع)
-10. [اسکریپت‌های Python و اتوماسیون TCL](#اسکریپت‌های-python-و-اتوماسیون-tcl)
-11. [شروع سریع و شبیه‌سازی](#شروع-سریع-و-شبیه‌سازی)
-12. [ساختار مخزن](#ساختار-مخزن)
+پایپ‌لاین سخت‌افزاری نمایش تصویر ۶۴۰×۴۸۰ روی HDMI برای تراشه Xilinx Zynq-7020 (`xc7z020clg400-2`) روی برد ALINX AX7Z020 شامل حافظه ROM تصویری ۳۷٫۵ KiB در Block RAM، لبه‌یاب سخت‌افزاری XOR با بافر یک‌خطی، رفع نویز کلیدها با سنکرون‌ساز دو‌طبقه `ASYNC_REG`، تشخیص تک/دبل‌کلیک، زوم مرکزگرا `1×/2×/4×`، تولید فایل `.coe/.mem` با Python و اسکریپت‌های TCL زنده.
+
+تمام جداول ماژول‌ها، پورت‌ها، پارامترها، قیدهای `.xdc`، آمار فایل‌های `.coe/.mem` و هش‌های SHA-256 **مستقیماً از سورس واقعی داخل مخزن استخراج شده‌اند**.
 
 ---
 
-## معرفی پروژه
+## آمار و ساختار مخزن
 
-این مخزن یک **پایپ‌لاین کامل و راستی‌آزمایی‌شده روی سخت‌افزار واقعی** برای نمایش تصویر **۶۴۰×۴۸۰ با نرخ ۶۰ هرتز روی HDMI** روی تراشه **Xilinx Zynq-7020 (`xc7z020clg400-2`)** و برد **ALINX AX7Z020** در محیط **Vivado 2020.1** است.
+| شاخص | مقدار |
+| --- | :---: |
+| **کل فایل‌های تمیز** | `33` |
+| **فایل‌های Verilog / SystemVerilog** | `7` |
+| **فایل‌های VHDL** | `0` |
+| **فایل‌های قید XDC** | `2` |
+| **فایل‌های حافظه/ضریب (`.coe/.mem`)** | `2` |
+| **اسکریپت‌های Python / TCL / MATLAB** | `7` |
+| **گزارش‌های PDF** | `0` |
+| **مجموع خطوط کد (HDL + اسکریپت)** | `783` |
+| **حجم کل مخزن** | `1730.8 KB` |
 
-ویژگی‌های کلیدی:
-- ذخیرهٔ تصویر باینری `640×480` درون **Block RAM** با حجم تنها **۳۷٫۵ KiB** (`307,200 × 1-bit`).
-- **لبه‌یابی بلادرنگ سخت‌افزاری** با بافر یک‌خطی ۶۴۰ بیتی و عملگر **XOR** افقی و عمودی — بدون نیاز به ضرب‌کننده یا فریم‌بافر اضافی.
-- **کنترل تعاملی ۴ کلید فیزیکی** با سنکرون‌ساز دو‌طبقهٔ `ASYNC_REG`، رفع نویز (`~20 ms`)، تشخیص تک‌کلیک و دبل‌کلیک (`~300 ms`)، زوم مرکزگرا (`1×`، `2×`، `4×`) و حرکت در صفحه (`32 px`).
-- **تولید خودکار فایل‌های `.coe` و `.mem`** با اسکریپت‌های Python و اتوماسیون زندهٔ Vivado با اسکریپت‌های TCL.
-- **تأیید کامل تایمینگ پس از Route:** `WNS = +35.907 ns`، `WHS = +0.121 ns` و **`0` خطای DRC**.
+## دیاگرام معماری
 
----
+<div align="center"><img src="docs/architecture.svg" width="100%" /></div>
 
-## معماری سخت‌افزاری سیستم
+## تصاویر و خروجی‌های واقعی
 
-<div align="center">
-  <img src="docs/architecture.svg" alt="دیاگرام معماری سخت‌افزاری HDMI روی Zynq-7020" width="100%" />
-</div>
-
----
-
-## لبهٔ‌یابی بلادرنگ سخت‌افزاری و نقشه حافظه BRAM
-
-| پارامتر | مقدار | توضیح / محاسبه |
-| --- | :---: | --- |
-| **وضوح تصویر** | `640 × 480` | استاندارد VGA / 480p |
-| **عمق حافظه** | `307,200` خانه | `640 × 480` |
-| **عرض داده** | `1 بیت` | `1` = سفید، `0` = سیاه |
-| **عرض آدرس** | `19 بیت` | `0` تا `307,199` |
-| **حجم کل** | **`37.5 KiB`** | `307,200 bits = 38,400 bytes` |
-| **ترتیب آدرس‌دهی** | Row-Major | `pixel_addr = y × 640 + x` |
-
-در فاز اسکن اولیه، هر پیکسل با همسایهٔ چپ (`left_pixel`) و همسایهٔ بالا (`line_buffer[x_d]`) XOR می‌شود:
-
-<div dir="ltr">
-
-```verilog
-wire edge_pixel = ((x_d != 0) && (pixel_data ^ left_pixel)) |
-                  ((y_d != 0) && (pixel_data ^ line_buffer[x_d]));
-```
-
-</div>
+| فایل | پیش‌نمایش |
+| --- | :---: |
+| `assets/camera_expected_edges.png` | ![camera_expected_edges](assets/camera_expected_edges.png) |
+| `assets/debug_expected_edges.png` | ![debug_expected_edges](assets/debug_expected_edges.png) |
+| `assets/image_bw_640x480.png` | ![image_bw_640x480](assets/image_bw_640x480.png) |
+| `reports/hardware_output_screenshot.png` | ![hardware_output_screenshot](reports/hardware_output_screenshot.png) |
 
 ---
 
-## سیستم کنترل تعاملی ۴ کلید
+## مرجع ماژول‌های RTL
 
-| پورت | پایه FPGA | تک‌کلیک | دبل‌کلیک |
-| --- | :---: | :---: | :---: |
-| `keys_n[0]` | `M15` | حرکت به **راست** (`offset_x += 32`) | حرکت به **بالا** (`offset_y -= 32`) |
-| `keys_n[1]` | `M14` | حرکت به **چپ** (`offset_x -= 32`) | حرکت به **پایین** (`offset_y += 32`) |
-| `keys_n[2]` | `L17` | **بزرگ‌نمایی** (`1× → 2× → 4×`) | — |
-| `keys_n[3]` | `L16` | **کوچک‌نمایی** (`4× → 2× → 1×`) | — |
+### 1. ماژول `Key_Click` — [`rtl/Key_Click.v`](rtl/Key_Click.v) (`30` خط | SHA-256: `63cc98d0`)
 
-| `zoom[1:0]` | بزرگ‌نمایی | ابعاد پنجره دید | محدوده `offset_x` | محدوده `offset_y` |
-| :---: | :---: | :---: | :---: | :---: |
-| `2'd0` | **1×** | `640 × 480` | `0` | `0` |
-| `2'd1` | **2×** | `320 × 240` | `0 .. 320` | `0 .. 240` |
-| `2'd2` | **4×** | `160 × 120` | `0 .. 480` | `0 .. 360` |
+| جهت | نوع | عرض | سیگنال |
+| :---: | :---: | :---: | --- |
+| `input` | `wire` | `1-bit` | `clk, rst, press` |
+| `output` | `reg` | `1-bit` | `single_click, double_click` |
 
-- **زمان رفع نویز (Debounce):** `DEBOUNCE_N = 503,571` سیکل در `25.179 MHz` ≈ **`20 ms`**
-- **پنجرهٔ تشخیص دبل‌کلیک:** `CLICK_N = 7,553,571` سیکل ≈ **`300 ms`**
+### 2. ماژول `Key_Debounce` — [`rtl/Key_Debounce.v`](rtl/Key_Debounce.v) (`23` خط | SHA-256: `73f8b05a`)
 
----
+| جهت | نوع | عرض | سیگنال |
+| :---: | :---: | :---: | --- |
+| `input` | `wire` | `1-bit` | `clk, rst, key_in` |
+| `output` | `reg` | `1-bit` | `press` |
 
-## مرجع کامل ماژول‌های RTL
+### 3. ماژول `VGA_Image_640x480` — [`rtl/VGA_Image_640x480.v`](rtl/VGA_Image_640x480.v) (`89` خط | SHA-256: `87bdf27b`)
 
-| نام ماژول | فایل | نقش اصلی |
-| --- | --- | --- |
-| `VGA_Image_640x480` | `rtl/VGA_Image_640x480.v` | ماژول اصلی تصویر، اسکن ROM، لبه‌یاب XOR با بافر یک‌خطی، اعمال زوم/پن و تولید سنک |
-| `View_Control` | `rtl/View_Control.v` | کنترل‌گر پنجره دید با ۴ نمونه `Key_Debounce` و ۲ نمونه `Key_Click` |
-| `Key_Debounce` | `rtl/Key_Debounce.v` | سنکرون‌ساز دو‌طبقه `ASYNC_REG` + شمارنده پایدارسازی و پالس تک‌سیکل |
-| `Key_Click` | `rtl/Key_Click.v` | ماشین حالت تشخیص تک‌کلیک و دبل‌کلیک |
-| `VGA_Sync` | `rtl/VGA_Sync.v` | ماژول مستقل تولید سیگنال‌های `hsync`، `vsync` و `video_on` |
+| جهت | نوع | عرض | سیگنال |
+| :---: | :---: | :---: | --- |
+| `input` | `wire` | `1-bit` | `clk, LOCKED, pixel_data` |
+| `input` | `wire` | `[3:0]` | `keys_n` |
+| `output` | `wire` | `[18:0]` | `pixel_addr` |
+| `output` | `reg` | `1-bit` | `video_on, hsync, vsync` |
+| `output` | `wire` | `[23:0]` | `RGB` |
 
----
+### 4. ماژول `VGA_Sync` — [`rtl/VGA_Sync.v`](rtl/VGA_Sync.v) (`119` خط | SHA-256: `e01a89ab`)
 
-## مشخصات زمان‌بندی تصویر 640×480 @ 60 Hz
+| جهت | نوع | عرض | سیگنال |
+| :---: | :---: | :---: | --- |
+| `input` | `wire` | `1-bit` | `clk` |
+| `input` | `wire` | `1-bit` | `LOCKED` |
+| `output` | `wire` | `1-bit` | `video_on` |
+| `output` | `wire` | `1-bit` | `hsync` |
+| `output` | `wire` | `1-bit` | `vsync` |
+| `output` | `reg` | `[23:0]` | `RGB` |
 
-| محور | ناحیه فعال | Front Porch | Sync Pulse | Back Porch | کل | قطبیت |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **افقی** | `640` | `16` | `96` | `48` | **`800`** | Active-Low |
-| **عمودی** | `480` | `10` | `2` | `33` | **`525`** | Active-Low |
+### 5. ماژول `View_Control` — [`rtl/View_Control.v`](rtl/View_Control.v) (`50` خط | SHA-256: `6ca362b5`)
 
----
+| جهت | نوع | عرض | سیگنال |
+| :---: | :---: | :---: | --- |
+| `input` | `wire` | `1-bit` | `clk, rst` |
+| `input` | `wire` | `[3:0]` | `keys_n` |
+| `output` | `reg` | `[1:0]` | `zoom` |
+| `output` | `reg` | `[9:0]` | `offset_x, offset_y` |
 
-## پین‌آوت و قیود سخت‌افزاری (ALINX AX7Z020)
+### 6. ماژول `tb_keys` — [`sim/tb_keys.sv`](sim/tb_keys.sv) (`71` خط | SHA-256: `ba335c2f`)
 
-| سیگنال | پایه FPGA | استاندارد I/O | توضیحات |
-| --- | :---: | :---: | --- |
-| `clk_50MHz` | `U18` | `LVCMOS33` | اسیلاتور `50 MHz` (دوره `20.000 ns`) |
-| `oen_0` | `V16` | `LVCMOS33` | فعال‌ساز خروجی HDMI (`DRIVE 12`) |
-| `TMDS_Clk_p_0 / _n_0` | `U13 / V13` | `TMDS_33` | کلاک تفاضلی HDMI |
-| `TMDS_Data_p_0[0] / _n_0[0]` | `W14 / Y14` | `TMDS_33` | کانال داده ۰ |
-| `TMDS_Data_p_0[1] / _n_0[1]` | `Y18 / Y19` | `TMDS_33` | کانال داده ۱ |
-| `TMDS_Data_p_0[2] / _n_0[2]` | `Y16 / Y17` | `TMDS_33` | کانال داده ۲ |
-| `keys_n[0..3]` | `M15, M14, L17, L16` | `LVCMOS33` | کلیدهای کاربر با `PULLUP true` |
+### 7. ماژول `tb_VGA_Image_640x480` — [`sim/tb_VGA_Image_640x480.v`](sim/tb_VGA_Image_640x480.v) (`29` خط | SHA-256: `5e1e2b10`)
 
 ---
 
-## نتایج واقعی تایمینگ، کلاک و DRC
+## فهرست کامل فایل‌ها
 
-| شاخص | مقدار | مسیرهای ناموفق / کل | وضعیت |
-| --- | :---: | :---: | :---: |
-| **WNS (Setup)** | **`+35.907 ns`** | `0 / 176` | ✅ قبول |
-| **TNS (Setup)** | **`0.000 ns`** | `0 / 176` | ✅ قبول |
-| **WHS (Hold)** | **`+0.121 ns`** | `0 / 176` | ✅ قبول |
-| **THS (Hold)** | **`0.000 ns`** | `0 / 176` | ✅ قبول |
-| **WPWS (Pulse Width)** | **`+6.351 ns`** | `0 / 127` | ✅ قبول |
-| **DRC** | **`0` خطا**، `1` هشدار (`ZPS7-1`) | — | ✅ قبول |
-
-- `clk_50MHz`: `50.000 MHz` (`20.000 ns`)
-- `clk_out1` (Pixel): `25.179 MHz` (`39.716 ns`)
-- `clk_out2` / `SerialClk` (TMDS 5×): `125.897 MHz` (`7.943 ns`)
-
----
-
-## خروجی‌های واقعی سخت‌افزار و تصاویر مرجع
-
-| خروجی واقعی سخت‌افزار | تصویر باینری مرجع ۶۴۰×۴۸۰ |
-| :---: | :---: |
-| ![خروجی سخت‌افزار](reports/hardware_output_screenshot.png) | ![تصویر باینری](assets/image_bw_640x480.png) |
-
-| نقشه لبه مورد انتظار دوربین | الگوی تست دیباگ |
-| :---: | :---: |
-| ![دوربین](assets/camera_expected_edges.png) | ![دیباگ](assets/debug_expected_edges.png) |
-
----
-
-## اسکریپت‌های Python و اتوماسیون TCL
-
-- `scripts/build_image.py` — تبدیل تصویر ورودی به `.png`، `.coe` و `.mem` یک‌بیتی
-- `scripts/build_camera_image.py` — تولید تصویر تست دوربین و نقشه لبه مورد انتظار
-- `scripts/build_debug_image.py` — تولید الگوی مصنوعی برای راه‌اندازی و دیباگ
-- `scripts/install_keys_live.tcl`، `program_keys_live.tcl`، `vivado_live_bridge.tcl`، `vivado_monitor.tcl` — اتوماسیون اتصال کلیدها، پروگرم کردن و مانیتورینگ زنده در Vivado
-
----
-
-## شروع سریع و شبیه‌سازی
-
-1. پروژه RTL جدید در **Vivado 2020.1+** برای تراشه `xc7z020clg400-2` بسازید.
-2. فایل‌های `rtl/` را به **Design Sources**، فایل‌های `sim/` را به **Simulation Sources** و فایل‌های `constraints/` را به **Constraints** اضافه کنید.
-3. یک `Block Memory Generator` از نوع Single Port ROM با اندازه **`1-bit × 307,200`** بسازید و فایل `assets/image_bw_640x480.coe` را در آن بارگذاری کنید.
-4. هسته‌های `clk_wiz_0` و `rgb2dvi_0` (از Digilent — به‌دلیل لایسنس شخص ثالث داخل مخزن نیست) را متصل کنید و شبیه‌سازی یا سنتز را اجرا کنید.
+| # | مسیر فایل | نوع | حجم | SHA-256 |
+| :---: | --- | :---: | :---: | :---: |
+| 1 | [`.gitignore`](.gitignore) | `—` | `0.5 KB` | `bad346e4` |
+| 2 | [`assets/camera_expected_edges.png`](assets/camera_expected_edges.png) | `.png` | `6.2 KB` | `6d861b47` |
+| 3 | [`assets/debug_expected_edges.png`](assets/debug_expected_edges.png) | `.png` | `2.4 KB` | `61a1db5a` |
+| 4 | [`assets/image_bw_640x480.coe`](assets/image_bw_640x480.coe) | `.coe` | `900.1 KB` | `0e96a90b` |
+| 5 | [`assets/image_bw_640x480.mem`](assets/image_bw_640x480.mem) | `.mem` | `600.0 KB` | `d3be77aa` |
+| 6 | [`assets/image_bw_640x480.png`](assets/image_bw_640x480.png) | `.png` | `5.2 KB` | `629526fa` |
+| 7 | [`constraints/const.xdc`](constraints/const.xdc) | `.xdc` | `1.4 KB` | `447fce34` |
+| 8 | [`constraints/keys.xdc`](constraints/keys.xdc) | `.xdc` | `0.4 KB` | `3d4b1807` |
+| 9 | [`docs/architecture.svg`](docs/architecture.svg) | `.svg` | `5.9 KB` | `2e38201d` |
+| 10 | [`docs/banner.svg`](docs/banner.svg) | `.svg` | `4.3 KB` | `993d825a` |
+| 11 | [`docs/RTL_DEEP_DIVE.md`](docs/RTL_DEEP_DIVE.md) | `.md` | `6.4 KB` | `dc572543` |
+| 12 | [`docs/VERIFICATION_AND_REPORTS.md`](docs/VERIFICATION_AND_REPORTS.md) | `.md` | `5.3 KB` | `f3118051` |
+| 13 | [`LICENSE`](LICENSE) | `—` | `1.1 KB` | `866df8cf` |
+| 14 | [`ORIGINAL_NOTES_FA.txt`](ORIGINAL_NOTES_FA.txt) | `.txt` | `3.4 KB` | `ac6bed7a` |
+| 15 | [`reports/hardware_output_screenshot.png`](reports/hardware_output_screenshot.png) | `.png` | `5.2 KB` | `aa8fa192` |
+| 16 | [`reports/hdmi_clocks.txt`](reports/hdmi_clocks.txt) | `.txt` | `2.9 KB` | `e4a0764d` |
+| 17 | [`reports/hdmi_drc.txt`](reports/hdmi_drc.txt) | `.txt` | `1.4 KB` | `7499bb8f` |
+| 18 | [`reports/hdmi_pins.txt`](reports/hdmi_pins.txt) | `.txt` | `118.8 KB` | `883942f6` |
+| 19 | [`reports/hdmi_timing.txt`](reports/hdmi_timing.txt) | `.txt` | `27.4 KB` | `49656a8c` |
+| 20 | [`rtl/Key_Click.v`](rtl/Key_Click.v) | `.v` | `0.8 KB` | `63cc98d0` |
+| 21 | [`rtl/Key_Debounce.v`](rtl/Key_Debounce.v) | `.v` | `0.7 KB` | `73f8b05a` |
+| 22 | [`rtl/VGA_Image_640x480.v`](rtl/VGA_Image_640x480.v) | `.v` | `3.4 KB` | `87bdf27b` |
+| 23 | [`rtl/VGA_Sync.v`](rtl/VGA_Sync.v) | `.v` | `2.9 KB` | `e01a89ab` |
+| 24 | [`rtl/View_Control.v`](rtl/View_Control.v) | `.v` | `1.8 KB` | `6ca362b5` |
+| 25 | [`scripts/build_camera_image.py`](scripts/build_camera_image.py) | `.py` | `3.6 KB` | `51f3d306` |
+| 26 | [`scripts/build_debug_image.py`](scripts/build_debug_image.py) | `.py` | `1.7 KB` | `cd081255` |
+| 27 | [`scripts/build_image.py`](scripts/build_image.py) | `.py` | `3.3 KB` | `1b989777` |
+| 28 | [`scripts/install_keys_live.tcl`](scripts/install_keys_live.tcl) | `.tcl` | `2.3 KB` | `bb06b4fd` |
+| 29 | [`scripts/program_keys_live.tcl`](scripts/program_keys_live.tcl) | `.tcl` | `2.1 KB` | `afabfb9c` |
+| 30 | [`scripts/vivado_live_bridge.tcl`](scripts/vivado_live_bridge.tcl) | `.tcl` | `4.4 KB` | `8045b94d` |
+| 31 | [`scripts/vivado_monitor.tcl`](scripts/vivado_monitor.tcl) | `.tcl` | `1.8 KB` | `5cdf4464` |
+| 32 | [`sim/tb_keys.sv`](sim/tb_keys.sv) | `.sv` | `3.0 KB` | `ba335c2f` |
+| 33 | [`sim/tb_VGA_Image_640x480.v`](sim/tb_VGA_Image_640x480.v) | `.v` | `0.8 KB` | `5e1e2b10` |
 
 ---
 
-## ساختار مخزن
+## راهنمای اجرا و عیب‌یابی
 
-<div dir="ltr">
-
-```text
-FPGA-HDMI-Display-KeyControl/
-├── docs/          # banner.svg & architecture.svg
-├── rtl/           # VGA_Image_640x480, View_Control, Key_Debounce, Key_Click, VGA_Sync
-├── sim/           # tb_VGA_Image_640x480.v & tb_keys.sv
-├── constraints/   # const.xdc & keys.xdc
-├── scripts/       # Python .coe builders & Vivado TCL scripts
-├── assets/        # .coe, .mem & reference PNG images
-└── reports/       # hdmi_timing.txt, hdmi_clocks.txt, hdmi_drc.txt, hardware screenshot
-```
-
-</div>
+- فایل‌های RTL و تست‌بنچ‌ها را در یک پروژه Vivado هدف قرار داده و `Behavioral Simulation` یا `Synthesis → Implementation → Bitstream` را اجرا کنید.
+- هشدار `ZPS7-1` در طراحی‌های تمام-PL روی Zynq-7000 طبیعی است و مانع پروگرم کردن از طریق JTAG نیست.
+- تمام پوشه‌های بیلد سنگین Vivado و `ipshared/` توسط `.gitignore` حذف شده‌اند.
 
 ---
 
-<div align="center">
-  <strong>محمدصادق قاسمی</strong> — دانشگاه صنعتی اصفهان | گیت‌هاب: <a href="https://github.com/mohammas3983">@mohammas3983</a>
-</div>
-
+<div align="center"><strong>محمدصادق قاسمی</strong> — دانشگاه صنعتی اصفهان | گیت‌هاب: <a href="https://github.com/mohammas3983">@mohammas3983</a> | لایسنس MIT</div>
 </div>
