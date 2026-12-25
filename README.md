@@ -11,6 +11,7 @@
   [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
   <p><strong>English</strong> | <a href="README.fa.md">نسخه فارسی (مستندات کامل)</a></p>
+  <p>📚 <strong>Deep-Dive Manuals:</strong> <a href="docs/RTL_DEEP_DIVE.md">RTL Deep Dive &amp; Line-by-Line Guide</a> • <a href="docs/VERIFICATION_AND_REPORTS.md">14-Test Verification Matrix &amp; Bank-34 Pinout Report</a></p>
 </div>
 
 ---

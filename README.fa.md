@@ -12,6 +12,7 @@
   [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
   <p><strong>فارسی</strong> | <a href="README.md">English Documentation</a></p>
+  <p>📚 <strong>مستندات تکمیلی عمیق:</strong> <a href="docs/RTL_DEEP_DIVE.md">بررسی خط‌به‌خط RTL</a> • <a href="docs/VERIFICATION_AND_REPORTS.md">ماتریس ۱۴ تست خودکار و گزارش کامل پین‌های Bank 34</a></p>
 </div>
 
 ---
