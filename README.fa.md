@@ -3,11 +3,11 @@
 <div align="center">
   <img src="docs/banner.svg" alt="نمایش تصویر HDMI 640×480 با کنترل تعاملی کلیدها روی Zynq-7020" width="100%" />
   <br/><br/>
-  [![Files](https://img.shields.io/badge/Files-33-34d399?style=for-the-badge)](#فهرست-کامل-فایل‌ها)
-  [![HDL](https://img.shields.io/badge/HDL-7-a78bfa?style=for-the-badge)](#مرجع-ماژول‌های-rtl)
-  [![License](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
+  <a href="#فهرست-کامل-فایل‌ها"><img alt="Files" src="https://img.shields.io/badge/Files-33-34d399?style=for-the-badge" /></a>
+  <a href="#مرجع-ماژول‌های-rtl"><img alt="HDL" src="https://img.shields.io/badge/HDL-7-a78bfa?style=for-the-badge" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge" /></a>
   <p><strong>فارسی</strong> | <a href="README.md">English Documentation (مستندات کامل)</a></p>
-  <p>📚 **مستندات تکمیلی:** [بررسی خط‌به‌خط RTL](docs/RTL_DEEP_DIVE.md) • [ماتریس ۱۴ تست و پین‌های Bank 34](docs/VERIFICATION_AND_REPORTS.md)</p>
+  <p>📚 <strong>مستندات تکمیلی:</strong> <a href="docs/RTL_DEEP_DIVE.md">بررسی خط‌به‌خط RTL</a> • <a href="docs/VERIFICATION_AND_REPORTS.md">ماتریس ۱۴ تست و پین‌های Bank 34</a></p>
 </div>
 
 ---
