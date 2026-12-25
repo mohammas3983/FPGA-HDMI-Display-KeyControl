@@ -1,0 +1,59 @@
+نمایش تصویر سیاه‌وسفید واقعی 640×480 روی ZYNQ / Vivado 2020.1
+===========================================================
+
+فایل‌ها:
+- image_bw_640x480.png : پیش‌نمایش عکس 640×480 (فقط سفید/سیاه)
+- image_bw_640x480.coe : داده مناسب Block Memory Generator، هر پیکسل یک بیت
+- image_bw_640x480.mem : همان داده برای شبیه‌سازی Verilog
+- VGA_Image_640x480.v : ماژول تولید زمان‌بندی + آدرس حافظه
+- tb_VGA_Image_640x480.v : تست‌بنچ اختیاری
+
+اطلاعات حافظه:
+  Resolution : 640 x 480
+  Depth      : 307200 words
+  Width      : 1 bit per word
+  Address    : 19 bits
+  Storage    : 307200 bits = 38400 bytes (37.5 KiB)
+  Pixel 1    : White
+  Pixel 0    : Black
+  Address    : y*640 + x, row major
+
+1) در Vivado 2020.1 فایل VGA_Image_640x480.v را به Design Sources اضافه کن.
+2) در Block Design، ماژول VGA_Sync قبلی را از اتصالات RGB2DVI جدا کن
+   و ماژول VGA_Image_640x480 را با Add Module اضافه کن.
+3) در IP Catalog گزینه Block Memory Generator را اضافه کن.
+   - Basic > Memory Type: Single Port ROM
+   - Port A > Read Width: 1
+   - Port A > Read Depth: 307200
+   - Optional output registers: OFF (latency = 1 clock)
+   - Other Options > Load Init File: image_bw_640x480.coe
+   - Summary: Port A total read latency = 1
+   بسته به تنظیمات IP عنوان تب‌ها ممکن است کمی تفاوت داشته باشد.
+4) اتصال‌ها:
+   clk_out1 (~25.175 MHz) -> VGA_Image_640x480.clk, blk_mem_gen_0.clka, rgb2dvi.PixelClk
+   clk_out2 (~125.875 MHz) -> rgb2dvi.SerialClk
+   clk_wiz_0.locked        -> VGA_Image_640x480.LOCKED, rgb2dvi.aRst_n
+   VGA_Image_640x480.pixel_addr[18:0] -> blk_mem_gen_0.addra
+   blk_mem_gen_0.douta[0]             -> VGA_Image_640x480.pixel_data
+   VGA_Image_640x480.video_on -> rgb2dvi.vid_pVDE
+   VGA_Image_640x480.hsync    -> rgb2dvi.vid_pHSync
+   VGA_Image_640x480.vsync    -> rgb2dvi.vid_pVSync
+   VGA_Image_640x480.RGB[23:0] -> rgb2dvi.vid_pData[23:0]
+   ROM 'ena' if present -> Constant 1
+   ROM 'rsta' if present -> Constant 0
+   clk_wiz.reset -> Constant 0
+   HDMI differential TMDS pins and output 'oen' stay as previously wired.
+5) از Block Design گزینه Validate Design، سپس Generate Output Products
+   و Create HDL Wrapper و بعد Synthesis/Implementation/Bitstream را انجام بده.
+6) ILA را به خروجی‌های TMDS وصل نکن. از سیگنال‌های قبل از RGB2DVI نمونه بگیر.
+7) به MODEL BOARD و XDC موجود دقت کن؛ پین‌بندی تخمین نزده‌ایم.
+
+نکته: مدل BMG این راهنما باید latency=1 داشته باشد. اگر خروجی رجیستر اضافه
+کردی، لازم است hsync، vsync و video_on هم به همان تعداد کلاک تأخیر پیدا کنند.
+
+سؤال استاد: چرا 1bit؟ چون سیاه و سفید خالص دو مقدار دارد؛ 307200 بیت فقط
+37.5KiB حافظه لازم دارد. COE برای مقداردهی اولیه ROM است و خود HDMI نیست.
+
+راهنما از زمان‌بندی استاندارد 640x480: افقی 640+16+96+48=800
+عمودی 480+10+2+33=525 استفاده می‌کند. جدول صفحه 3 دستورکار در عمود
+480+11+2+31=524 است، که با شکل صفحه 2 (525 سطر) اختلاف دارد.
